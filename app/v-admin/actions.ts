@@ -54,7 +54,7 @@ export async function saveTemplate(_: FormState, f: FormData): Promise<FormState
   try { if (old) await db.update('templates', { id }, row); else made = (await db.insert('templates', row)).id; }
   catch (e) { if (e instanceof Taken) return { error: 'Another template already uses that link name' }; console.error(e); return { error: 'The database did not accept this. Check the server log.' }; }
   revalidatePath('/', 'layout');
-  if (made) redirect(`/admin/templates/${made}?made=1`);
+  if (made) redirect(`/v-admin/templates/${made}?made=1`);
   return { ok: 'Saved' };
 }
 export async function toggleTemplate(f: FormData) {
@@ -63,15 +63,15 @@ export async function toggleTemplate(f: FormData) {
 }
 export async function deleteTemplate(f: FormData) {
   await requireAdmin(); const id = String(f.get('id'));
-  if ((await db.select('invitations', { template_id: id }, { limit: 1 })).length) redirect(`/admin/templates/${id}?used=1`);
-  await db.remove('templates', { id }); revalidatePath('/', 'layout'); redirect('/admin/templates');
+  if ((await db.select('invitations', { template_id: id }, { limit: 1 })).length) redirect(`/v-admin/templates/${id}?used=1`);
+  await db.remove('templates', { id }); revalidatePath('/', 'layout'); redirect('/v-admin/templates');
 }
 export async function setInvitation(f: FormData) {
   await requireAdmin(); const inv = await one('invitations', { id: String(f.get('id')) }), what = f.get('do');
   if (inv && what === 'pause') await db.update('invitations', { id: inv.id, status: 'live' }, { status: 'paused' });
   if (inv && what === 'resume' && inv.expires_at && new Date(inv.expires_at) > new Date()) await db.update('invitations', { id: inv.id, status: 'paused' }, { status: 'live' });
   if (inv && what === 'extend' && inv.expires_at) await db.update('invitations', { id: inv.id, status: { in: ['live', 'paused', 'expired'] } }, { expires_at: new Date(Math.max(+new Date(inv.expires_at), Date.now()) + 30 * 864e5).toISOString(), ...(inv.status === 'expired' ? { status: 'live' } : {}) });
-  revalidatePath('/admin/invitations');
+  revalidatePath('/v-admin/invitations');
 }
 const settings = z.object({ brand_name: z.string().trim().min(1, 'Add a brand name').max(40), support_email: z.union([z.literal(''), z.email('Check the support email')]), support_phone: z.string().trim().max(30), business_name: z.string().trim().max(100), business_address: z.string().trim().max(400), grace_days: z.coerce.number().int().min(0).max(365) });
 export async function saveSettings(_: FormState, f: FormData): Promise<FormState> {

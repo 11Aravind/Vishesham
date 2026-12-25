@@ -13,7 +13,7 @@ export default async function Site({ children }: { children: ReactNode }) {
       <Link className="brand" href="/">{brand_name}</Link>
       <nav className="main" aria-label="Main">
         {user ? <Link href="/dashboard">My invitations</Link> : <Link href="/login">Log in</Link>}
-        {user?.admin && <Link href="/admin">Admin</Link>}
+        {user?.admin && <Link href="/v-admin">Admin</Link>}
         {user && !isDemo && <form action={signOut}><button>Log out</button></form>}
       </nav>
     </div></header>

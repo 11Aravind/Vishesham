@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { one } from '@/lib/db';
 import { bridgeSource } from '@/lib/render';
-import { deleteTemplate } from '../../actions';
+import { deleteTemplate } from '@/app/v-admin/actions';
 import { TemplateForm } from '@/components/AdminForms';
 export default async function Edit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ made?: string; used?: string }> }) {
   await requireAdmin(); const { id } = await params, q = await searchParams, bridge = await bridgeSource();

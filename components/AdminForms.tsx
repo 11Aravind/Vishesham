@@ -1,7 +1,7 @@
 'use client';
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { saveSettings, saveTemplate, type FormState } from '@/app/admin/actions';
+import { saveSettings, saveTemplate, type FormState } from '@/app/v-admin/actions';
 import { CATEGORIES, type Category, type Settings, type Template } from '@/lib/types';
 
 /** Sends the form without React clearing it, so nothing typed is lost when there is a mistake. */
@@ -30,7 +30,7 @@ export function TemplateForm({ t, bridge }: { t?: Omit<Template, 'html'> & { cus
   }
   const box = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
   return <div className="edit"><form onSubmit={onSubmit}>{t && <input type="hidden" name="id" value={t.id} />}<div style={{ display: 'grid', gap: 24 }}>
-    <div className="drop"><label htmlFor="html" style={{ margin: 0 }}>{t ? 'Replace the template file' : 'Choose the template file'}</label><input id="html" name="html" type="file" accept=".html,text/html" onChange={e => pick(e.target.files?.[0])} /><p className="hint" style={{ margin: 0 }}>One .html file under 2 MB. <Link href="/admin/guide">How to make one</Link></p></div>
+    <div className="drop"><label htmlFor="html" style={{ margin: 0 }}>{t ? 'Replace the template file' : 'Choose the template file'}</label><input id="html" name="html" type="file" accept=".html,text/html" onChange={e => pick(e.target.files?.[0])} /><p className="hint" style={{ margin: 0 }}>One .html file under 2 MB. <Link href="/v-admin/guide">How to make one</Link></p></div>
     <F id="name" label="Name" defaultValue={t?.name} required onChange={e => { if (auto.current) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')); }} />
     <div className="two"><F id="category" label="Type"><select id="category" name="category" value={cat} onChange={e => { const c = e.target.value as Category; if (word === WORD[cat]) setWord(WORD[c]); setCat(c); }}>{Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></F><F id="price" label="Price in rupees" type="number" min={1} step="0.01" inputMode="decimal" defaultValue={t && t.price_paise / 100} required /></div>
     <F id="tagline" label="Short line" maxLength={120} defaultValue={t?.tagline} hint="Shown under the name in the shop" />
