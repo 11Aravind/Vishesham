@@ -2,6 +2,16 @@ import { z } from 'zod';
 import type { Details, Template } from './types';
 
 const line = (max: number, what: string) => z.string().trim().min(1, `Add ${what}`).max(max, `Keep ${what} under ${max} letters`);
+/** Song files we take, and the type each one is stored as. The music bucket allows the same list and size. */
+export const SONG_TYPES: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', wav: 'audio/wav' };
+export const SONG_MAX = 15 * 1024 * 1024;
+export const musicUrl = (ref: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/music/${ref}`;
+/** The video id from any kind of YouTube link, or nothing. */
+export const youtubeId = (v: string) => v.trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)?.[1];
+const musicSchema = z.object({ kind: z.enum(['file', 'youtube']), ref: z.string().max(100), name: z.string().max(80), start: z.number().min(0).max(36000), end: z.number().min(0).max(36000) })
+  .refine(m => (m.kind === 'youtube' ? /^[\w-]{11}$/ : /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp3|m4a|aac|ogg|wav)$/).test(m.ref), 'Choose the song again')
+  .refine(m => m.end === 0 || m.end > m.start, 'The song must end after it starts');
+
 export const detailsSchema = z.object({
   bride: line(24, "the bride's name"),
   groom: line(24, "the groom's name"),
@@ -17,10 +27,11 @@ export const detailsSchema = z.object({
   feast: z.string().trim().max(90),
   henna: z.string().trim().max(90),
   showVerse: z.boolean(),
+  music: musicSchema.nullish(),
 });
 export const subdomainSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])$/, 'Use 3 to 40 English letters, numbers or hyphens').refine(s => !s.startsWith('xn--'), 'Choose another address');
 
-export const emptyDetails: Details = { bride: '', groom: '', date: '', time: '', brideParents: '', brideHouse: '', groomParents: '', groomHouse: '', venue: '', area: '', mapUrl: '', feast: '', henna: '', showVerse: true };
+export const emptyDetails: Details = { bride: '', groom: '', date: '', time: '', brideParents: '', brideHouse: '', groomParents: '', groomHouse: '', venue: '', area: '', mapUrl: '', feast: '', henna: '', showVerse: true, music: null };
 
 const MONTHS = ['ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മേയ്', 'ജൂൺ', 'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'];
 const DAYS = ['ഞായറാഴ്ച', 'തിങ്കളാഴ്ച', 'ചൊവ്വാഴ്ച', 'ബുധനാഴ്ച', 'വ്യാഴാഴ്ച', 'വെള്ളിയാഴ്ച', 'ശനിയാഴ്ച'];
@@ -49,6 +60,7 @@ export function toInvite(d: Details, t: Pick<Template, 'ceremony_label' | 'has_h
   set('feast', d.feast);
   if (t.has_henna) set('henna', d.henna);
   if (t.has_verse) out.verse = d.showVerse;
+  if (d.music) out.music = { kind: d.music.kind, src: d.music.kind === 'file' ? musicUrl(d.music.ref) : d.music.ref, start: d.music.start, end: d.music.end };
   return out;
 }
 export const suggestSubdomain = (d: Details) => [d.bride, d.groom].map(s => s.toLowerCase().replace(/[^a-z0-9]+/g, '')).filter(Boolean).join('-').slice(0, 40);

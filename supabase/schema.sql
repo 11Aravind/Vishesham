@@ -100,3 +100,6 @@ on conflict (slug) do nothing;
 
 -- Public bucket for the cover pictures you upload in Admin.
 insert into storage.buckets (id, name, public) values ('covers','covers',true) on conflict (id) do nothing;
+
+-- Public bucket for the songs customers add to their invitation. The server hands out a one-time upload link for each file.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('music','music',true,15728640,array['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav']) on conflict (id) do nothing;

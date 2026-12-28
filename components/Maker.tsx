@@ -5,18 +5,19 @@ import { saveInvitation } from '@/app/actions';
 import { detailsSchema, emptyDetails, suggestSubdomain, toInvite } from '@/lib/invite';
 import { type Details, type Status, type Template } from '@/lib/types';
 import { Phone } from './Phone';
+import { Song } from './Song';
 
 type T = Pick<Template, 'slug' | 'name' | 'ceremony_label' | 'has_henna' | 'has_verse' | 'price_paise'>;
-type Text = Exclude<keyof Details, 'showVerse'>;
+type Text = Exclude<keyof Details, 'showVerse' | 'music'>;
 const STEPS: { name: string; keys: string[] }[] = [
   { name: 'Couple', keys: ['bride', 'groom'] }, { name: 'Wedding', keys: ['date', 'time', 'venue', 'area', 'mapUrl'] },
-  { name: 'Families', keys: ['brideParents', 'brideHouse', 'groomParents', 'groomHouse'] }, { name: 'Food', keys: ['feast', 'henna', 'showVerse'] }, { name: 'Link', keys: ['subdomain'] },
+  { name: 'Families', keys: ['brideParents', 'brideHouse', 'groomParents', 'groomHouse'] }, { name: 'Food', keys: ['feast', 'henna', 'showVerse'] }, { name: 'Song', keys: ['music'] }, { name: 'Link', keys: ['subdomain'] },
 ];
 
 export function Maker({ t, link, initial }: { t: T; link: [string, string]; initial?: { id: string; status: Status; details: Details; subdomain: string } }) {
   const router = useRouter(), key = `draft:${t.slug}`, live = initial?.status === 'live', top = useRef<HTMLFormElement>(null);
   const [d, setD] = useState<Details>(initial?.details ?? emptyDetails), [sub, setSub] = useState(initial?.subdomain ?? ''), typed = useRef(Boolean(initial));
-  const [step, setStep] = useState(0), [reached, setReached] = useState(initial ? 4 : 0);
+  const [step, setStep] = useState(0), [reached, setReached] = useState(initial ? STEPS.length - 1 : 0);
   const [errors, setErrors] = useState<Record<string, string>>({}), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [open, setOpen] = useState(false);
   const [free, setFree] = useState<{ ok: boolean; message: string } | null>(null), [ready, setReady] = useState(false);
 
@@ -66,7 +67,8 @@ export function Maker({ t, link, initial }: { t: T; link: [string, string]; init
       {step === 2 && <div className="part"><h2>Who is inviting?</h2>{field('brideParents', "Bride's parents", { max: 60, placeholder: 'സുരേഷും ലതയും' })}{field('brideHouse', "Bride's house name", { opt: true, max: 60 })}{field('groomParents', "Groom's parents", { max: 60 })}{field('groomHouse', "Groom's house name", { opt: true, max: 60 })}</div>}
       {step === 3 && <div className="part"><h2>Food and functions</h2><p className="soft">Leave a box empty and that part will not show.</p>{field('feast', 'Food or reception', { opt: true, max: 90, placeholder: 'ഉച്ചയ്ക്ക് 12 മുതൽ, ഊട്ടുപുരയിൽ' })}{t.has_henna && field('henna', 'Mylanchi night', { opt: true, max: 90, hint: 'Day, time and place' })}
         {t.has_verse && <label className="check"><input type="checkbox" checked={d.showVerse} onChange={e => setD({ ...d, showVerse: e.target.checked })} /><span>Show the scripture verse</span></label>}</div>}
-      {step === 4 && <div className="part"><h2>{live ? 'Your link' : 'Choose your link'}</h2><p className="addr2">{link[0]}<em>{sub || 'anu-rahul'}</em>{link[1]}</p>
+      {step === 4 && <Song value={d.music} error={errors.music} next={initial ? `/dashboard/${initial.id}` : `/create/${t.slug}`} onChange={music => { setD(x => ({ ...x, music })); setErrors({ ...errors, music: '' }); setMsg(''); }} />}
+      {step === 5 && <div className="part"><h2>{live ? 'Your link' : 'Choose your link'}</h2><p className="addr2">{link[0]}<em>{sub || 'anu-rahul'}</em>{link[1]}</p>
         <div><label htmlFor="subdomain">Your part of the link</label><input id="subdomain" value={sub} disabled={live} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={Boolean(errors.subdomain)} placeholder="anu-rahul" onChange={e => { typed.current = true; setSub(e.target.value.toLowerCase().replace(/\s+/g, '-')); setErrors({ ...errors, subdomain: '' }); setMsg(''); }} />
           <p className={`hint ${errors.subdomain || (free && !free.ok) ? 'err' : free?.ok ? 'ok' : ''}`} aria-live="polite">{errors.subdomain || free?.message || (live ? 'The link stays the same once guests have it.' : 'Use English letters, numbers and hyphens.')}</p></div></div>}
       <div className="bottom"><p aria-live="polite" className={/^Saved/.test(msg) ? 'ok' : 'err'}>{msg}</p>

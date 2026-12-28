@@ -8,10 +8,12 @@ export type Template = {
   active: boolean; sort: number; created_at: string;
 };
 export type Status = 'draft' | 'live' | 'paused' | 'expired';
+/** A song for the invitation. `ref` is a file in the music bucket, or a YouTube video id. Times are seconds; an end of 0 plays to the end. */
+export type Music = { kind: 'file' | 'youtube'; ref: string; name: string; start: number; end: number };
 export type Details = {
   bride: string; groom: string; date: string; time: string;
   brideParents: string; brideHouse: string; groomParents: string; groomHouse: string;
-  venue: string; area: string; mapUrl: string; feast: string; henna: string; showVerse: boolean;
+  venue: string; area: string; mapUrl: string; feast: string; henna: string; showVerse: boolean; music?: Music | null;
 };
 export type Invitation = {
   id: string; user_id: string; user_email: string; template_id: string; subdomain: string; status: Status; details: Details;

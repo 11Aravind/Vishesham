@@ -1,11 +1,13 @@
 'use server';
+import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { db, one, Taken } from '@/lib/db';
+import { db, one, service, Taken } from '@/lib/db';
 import { getUser } from '@/lib/auth';
-import { isDemo, RESERVED } from '@/lib/env';
-import { detailsSchema, eventAt, subdomainSchema } from '@/lib/invite';
+import { hasSupabase, isDemo, RESERVED } from '@/lib/env';
+import { detailsSchema, eventAt, SONG_MAX, SONG_TYPES, subdomainSchema } from '@/lib/invite';
 import { expiry } from '@/lib/orders';
+import { dropSongs, tidySongs } from '@/lib/songs';
 import { supabase } from '@/lib/supabase';
 
 export type SaveResult = { id?: string; login?: boolean; saved?: boolean; errors?: Record<string, string>; message?: string };
@@ -20,6 +22,8 @@ export async function saveInvitation(input: { id?: string; slug: string; subdoma
   if (!s.success) errors.subdomain = s.error.issues[0].message;
   else if (RESERVED.has(s.data)) errors.subdomain = 'That address is not available';
   if (d.success) {
+    // A song file must be one this customer uploaded.
+    if (d.data.music?.kind === 'file' && !d.data.music.ref.startsWith(`${user.id}/`)) errors.music = 'Choose the song again';
     const at = eventAt(d.data);
     if (isNaN(+at) || at.toISOString().slice(0, 4) > String(new Date().getFullYear() + 3)) errors.date = 'Check the date';
     else if (at < new Date() && !input.id) errors.date = 'Pick a date that has not passed';
@@ -54,9 +58,23 @@ export async function saveInvitation(input: { id?: string; slug: string; subdoma
     console.error(e); return { message: 'Something went wrong on our side. Try again.' };
   }
 }
+/** One-time permission to put one song in storage. The file goes straight there, because the server only takes small requests. */
+export async function songUpload(ext: string, size: number): Promise<{ login?: boolean; message?: string; url?: string; ref?: string }> {
+  const user = await getUser();
+  if (!user) return { login: true };
+  if (!Object.hasOwn(SONG_TYPES, String(ext)) || !(size > 0 && size <= SONG_MAX)) return { message: 'Choose an MP3, M4A, AAC, OGG or WAV file under 15 MB' };
+  if (!hasSupabase) return { message: 'Song uploads need Supabase. A YouTube link works without it.' };
+  try {
+    if (await tidySongs(user.id, await db.select('invitations', { user_id: user.id })) >= 20) return { message: 'You have uploaded many songs today. Try again tomorrow, or use a YouTube link.' };
+    const ref = `${user.id}/${randomUUID()}.${ext}`, { data, error } = await service().storage.from('music').createSignedUploadUrl(ref);
+    if (error) throw error;
+    return { url: data.signedUrl, ref };
+  } catch (e) { console.error(e); return { message: 'Something went wrong on our side. Try again.' }; }
+}
 export async function deleteDraft(form: FormData) {
   const user = await getUser(); if (!user) redirect('/login');
-  await db.remove('invitations', { id: String(form.get('id')), user_id: user.id, status: 'draft' });
+  const which = { id: String(form.get('id')), user_id: user.id, status: 'draft' as const }, gone = await db.select('invitations', which);
+  if (await db.remove('invitations', which)) await dropSongs(gone);
   revalidatePath('/dashboard');
 }
 export async function signOut() { if (!isDemo) await (await supabase()).auth.signOut(); redirect('/'); }

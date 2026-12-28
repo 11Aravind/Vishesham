@@ -11,7 +11,7 @@ export async function proxy(req: NextRequest) {
   if (host.endsWith('.' + ROOT_DOMAIN)) {
     const sub = host.slice(0, -ROOT_DOMAIN.length - 1);
     if (sub !== 'www') {
-      if (path === '/api/rsvp') return NextResponse.next();
+      if (path === '/api/rsvp' || path === '/api/calendar') return NextResponse.next();
       const url = req.nextUrl.clone();
       url.pathname = path === '/' && /^[a-z0-9-]+$/.test(sub) ? `/live/${sub}` : '/live/-';
       url.search = '';

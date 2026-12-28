@@ -15,7 +15,9 @@ const CODE = `const W = Object.assign({
 <div data-rsvp>                                wraps the two reply buttons
 <button id="yes">  <button id="no">            replies
 <span id="n">2</span>                          number of people
-<p id="reply" role="status"></p>               message after replying`;
+<p id="reply" role="status"></p>               message after replying
+<a id="vL">                                    map link: gets a pin and a calendar button
+<div data-sound>                               has its own sound: the song stops when tapped`;
 export default async function Guide() {
   await requireAdmin();
   return <div className="prose"><h1>Making a template file</h1><p>A template is one HTML file with its own CSS and script inside. The three built-in ones in the <code>invites</code> folder are good starting points. Copy one, change the scenes, and upload it here. You do not need to deploy the site again.</p>
