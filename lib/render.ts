@@ -15,7 +15,8 @@ const tags = (o: Head) => o.title ? `<meta property="og:title" content="${esc(o.
 export async function renderInvite(t: Template, invite: Record<string, unknown>, o: Head & { preview?: boolean } = {}) {
   const html = t.html || await read(`${t.engine}.html`);
   const boot = `window.INVITE=${json(invite)};` + (o.preview ? `try{if(location.hash.length>1)Object.assign(INVITE,JSON.parse(decodeURIComponent(location.hash.slice(1))))}catch{}` : '');
-  const meta = tags(o);
+  // A phone shows no scrollbar, so the phone-shaped previews don't either. They still scroll.
+  const meta = tags(o) + (o.preview ? '<style>html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}</style>' : '');
   // Function replacements, so a "$&" in someone's text is never treated as a pattern.
   let out = html.replace(/<head[^>]*>/i, m => `${m}<meta name="robots" content="noindex">${meta}<script>${boot}</script>`);
   if (o.title) out = out.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${esc(o.title!)}</title>`);

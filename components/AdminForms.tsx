@@ -25,7 +25,7 @@ export function TemplateForm({ t, bridge }: { t?: Omit<Template, 'html'> & { cus
   }, []);
   async function pick(file?: File) {
     if (!file) return setHtml('');
-    const text = await file.text(), at = text.toLowerCase().lastIndexOf('</body>'), tag = `<script>${bridge}</script>`;
+    const text = (await file.text()).replace(/<head[^>]*>/i, m => `${m}<style>html,body{scrollbar-width:none!important}</style>`), at = text.toLowerCase().lastIndexOf('</body>'), tag = `<script>${bridge}</script>`;
     setHtml(at < 0 ? text + tag : text.slice(0, at) + tag + text.slice(at)); setParts({ henna: /data-part=["']henna/.test(text), verse: /data-part=["']verse/.test(text) }); setShot(null);
   }
   const box = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
