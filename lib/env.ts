@@ -22,4 +22,4 @@ export const LINK: [string, string] = PATH_LINKS ? [`${ROOT_DOMAIN}/i/`, ''] : [
 export const inviteUrl = (sub: string) => `${local ? 'http' : 'https'}://${LINK[0]}${sub}${LINK[1]}`;
 
 /** Names customers may not take, because you may need them yourself. */
-export const RESERVED = new Set(['www', 'admin', 'v-admin', 'api', 'app', 'mail', 'smtp', 'ftp', 'blog', 'help', 'support', 'shop', 'store', 'pay', 'payment', 'payments', 'login', 'auth', 'account', 'dashboard', 'static', 'cdn', 'assets', 'status', 'test', 'demo', 'dev', 'staging', 'secure', 'billing', 'invoice', 'official', 'razorpay', 'phonepe', 'bank']);
+export const RESERVED = new Set(['www', 'admin', 'v-admin', 'api', 'app', 'mail', 'smtp', 'ftp', 'blog', 'help', 'support', 'shop', 'store', 'pay', 'payment', 'payments', 'login', 'auth', 'account', 'dashboard', 'static', 'cdn', 'assets', 'status', 'test', 'demo', 'dev', 'staging', 'secure', 'billing', 'invoice', 'official', 'phonepe', 'bank']);
