@@ -1,4 +1,4 @@
-import { getSettings } from '@/lib/db';
+import { getSettings } from '@/lib/cached';
 export const metadata = { title: 'Contact' };
 export default async function Page() {
   const s = await getSettings(), any = s.support_email || s.support_phone;

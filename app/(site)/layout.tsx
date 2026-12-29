@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { getSettings } from '@/lib/db';
+import { getSettings } from '@/lib/cached';
 import { getUser } from '@/lib/auth';
 import { isDemo } from '@/lib/env';
 import { signOut } from '@/app/actions';

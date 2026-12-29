@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@fontsource-variable/anek-malayalam';
 import './globals.css';
-import { getSettings } from '@/lib/db';
+import { getSettings } from '@/lib/cached';
 import { siteUrl } from '@/lib/env';
 
 export const dynamic = 'force-dynamic';

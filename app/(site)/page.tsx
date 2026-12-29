@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { db, getSettings } from '@/lib/db';
+import { getDesigns, getSettings } from '@/lib/cached';
 import { LINK } from '@/lib/env';
 import { CATEGORIES, type Category } from '@/lib/types';
 import { Shelf } from '@/components/Design';
 
 const STEP = 12;
 export default async function Home({ searchParams }: { searchParams: Promise<{ type?: string; show?: string }> }) {
-  const q = await searchParams, [all, s] = await Promise.all([db.select('templates', { active: true }, { order: 'sort' }), getSettings()]);
+  const q = await searchParams, [all, s] = await Promise.all([getDesigns(), getSettings()]);
   const kinds = (Object.keys(CATEGORIES) as Category[]).filter(c => all.some(t => t.category === c)), type = kinds.find(c => c === q.type);
   const list = type ? all.filter(t => t.category === type) : all, show = Math.min(500, Math.max(STEP, Number(q.show) || STEP)), days = all[0]?.validity_days ?? 30;
   const to = (t?: string, n?: number) => '/?' + new URLSearchParams({ ...(t && { type: t }), ...(n && { show: String(n) }) });
@@ -14,7 +14,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
     <section className="hero"><div className="wrap"><h1>A wedding invitation your guests walk through</h1><p>Pick a design, add your names, and share the link on WhatsApp.</p></div></section>
     <section className="designs wrap" id="designs">
       {kinds.length > 1 && <nav className="tabs" aria-label="Type of design"><Link scroll={false} href="/" aria-current={!type ? 'page' : undefined}>All</Link>{kinds.map(c => <Link scroll={false} key={c} href={to(c)} aria-current={type === c ? 'page' : undefined}>{CATEGORIES[c]}</Link>)}</nav>}
-      {list.length ? <Shelf list={list.slice(0, show)} /> : <p className="soft">New designs are on their way.</p>}
+      {list.length ? <Shelf list={list.slice(0, show)} first /> : <p className="soft">New designs are on their way.</p>}
       {list.length > show && <div className="more"><Link scroll={false} className="btn line" href={to(type, show + STEP)}>Show more designs</Link></div>}
     </section>
     <section className="band" style={{ background: 'var(--tint)' }}><div className="wrap"><h2>How it works</h2><ol className="steps">

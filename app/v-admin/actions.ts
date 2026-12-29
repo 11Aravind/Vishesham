@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { shopChanged } from '@/lib/cached';
 import { db, one, service, Taken } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { hasSupabase } from '@/lib/env';
@@ -53,18 +54,18 @@ export async function saveTemplate(_: FormState, f: FormData): Promise<FormState
   let made = '';
   try { if (old) await db.update('templates', { id }, row); else made = (await db.insert('templates', row)).id; }
   catch (e) { if (e instanceof Taken) return { error: 'Another template already uses that link name' }; console.error(e); return { error: 'The database did not accept this. Check the server log.' }; }
-  revalidatePath('/', 'layout');
+  shopChanged(); revalidatePath('/', 'layout');
   if (made) redirect(`/v-admin/templates/${made}?made=1`);
   return { ok: 'Saved' };
 }
 export async function toggleTemplate(f: FormData) {
   await requireAdmin(); const t = await one('templates', { id: String(f.get('id')) });
-  if (t) await db.update('templates', { id: t.id }, { active: !t.active }); revalidatePath('/', 'layout');
+  if (t) await db.update('templates', { id: t.id }, { active: !t.active }); shopChanged(); revalidatePath('/', 'layout');
 }
 export async function deleteTemplate(f: FormData) {
   await requireAdmin(); const id = String(f.get('id'));
   if ((await db.select('invitations', { template_id: id }, { limit: 1 })).length) redirect(`/v-admin/templates/${id}?used=1`);
-  await db.remove('templates', { id }); revalidatePath('/', 'layout'); redirect('/v-admin/templates');
+  await db.remove('templates', { id }); shopChanged(); revalidatePath('/', 'layout'); redirect('/v-admin/templates');
 }
 export async function setInvitation(f: FormData) {
   await requireAdmin(); const inv = await one('invitations', { id: String(f.get('id')) }), what = f.get('do');
@@ -78,5 +79,5 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   await requireAdmin(); const p = settings.safeParse(Object.fromEntries(f));
   if (!p.success) return { error: p.error.issues[0].message };
   if (!(await db.update('settings', { id: 1 }, p.data)).length) await db.insert('settings', { id: 1, ...p.data });
-  revalidatePath('/', 'layout'); return { ok: 'Saved' };
+  shopChanged(); revalidatePath('/', 'layout'); return { ok: 'Saved' };
 }

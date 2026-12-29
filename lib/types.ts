@@ -7,6 +7,8 @@ export type Template = {
   has_henna: boolean; has_verse: boolean; engine: string | null; html: string | null; cover_url: string | null;
   active: boolean; sort: number; created_at: string;
 };
+/** Everything about a template except its page code, which can be large. */
+export type Design = Omit<Template, 'html'>;
 export type Status = 'draft' | 'live' | 'paused' | 'expired';
 /** A song for the invitation. `ref` is a file in the music bucket, or a YouTube video id. Times are seconds; an end of 0 plays to the end. */
 export type Music = { kind: 'file' | 'youtube'; ref: string; name: string; start: number; end: number };

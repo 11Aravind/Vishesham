@@ -2,6 +2,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { saveSettings, saveTemplate, type FormState } from '@/app/v-admin/actions';
+import { Frame } from './Frame';
 import { CATEGORIES, type Category, type Settings, type Template } from '@/lib/types';
 
 /** Sends the form without React clearing it, so nothing typed is lost when there is a mistake. */
@@ -10,7 +11,7 @@ const F = ({ id, label, hint, children, ...x }: { id: string; label: string; hin
 const End = ({ s, busy, label }: { s: FormState; busy: boolean; label: string }) => <div className="bottom"><p className={s.error ? 'err' : 'ok'} aria-live="polite">{s.error || s.ok}</p><div className="acts"><button className="btn" disabled={busy}>{busy ? 'Saving' : label}</button></div></div>;
 const WORD: Record<Category, string> = { hindu: 'താലികെട്ട്', christian: 'മിന്നുകെട്ട്', muslim: 'നിക്കാഹ്', unique: 'വിവാഹം', party: 'ആഘോഷം' };
 
-export function TemplateForm({ t, bridge }: { t?: Omit<Template, 'html'> & { custom: boolean }; bridge: string }) {
+export function TemplateForm({ t, bridge, stamp }: { stamp?: number; t?: Omit<Template, 'html'> & { custom: boolean }; bridge: string }) {
   const [html, setHtml] = useState(''), [cat, setCat] = useState<Category>(t?.category ?? 'hindu'), [word, setWord] = useState(t?.ceremony_label ?? WORD.hindu), [slug, setSlug] = useState(t?.slug ?? ''), auto = useRef(!t), [parts, setParts] = useState({ henna: t?.has_henna ?? false, verse: t?.has_verse ?? false });
   const [shot, setShot] = useState<{ file: File; url: string } | null>(null), [note, setNote] = useState(''), frame = useRef<HTMLDivElement>(null);
   const { state, busy, onSubmit } = useForm(saveTemplate, f => { if (shot) f.set('cover', shot.file); });
@@ -43,7 +44,7 @@ export function TemplateForm({ t, bridge }: { t?: Omit<Template, 'html'> & { cus
       <F id="cover" label="Cover from a file" hint="JPG, PNG or WebP under 1.5 MB"><input id="cover" name="cover" type="file" accept="image/webp,image/jpeg,image/png" onChange={() => setShot(null)} /></F>
       <label className="check"><input type="checkbox" name="has_henna" checked={parts.henna} onChange={e => setParts({ ...parts, henna: e.target.checked })} /><span>Has a mylanchi night part</span></label><label className="check"><input type="checkbox" name="has_verse" checked={parts.verse} onChange={e => setParts({ ...parts, verse: e.target.checked })} /><span>Has a scripture verse</span></label></div></details></div>
     <End s={state} busy={busy} label={t ? 'Save' : 'Add template'} /></form>
-    <aside ref={frame}>{html || t ? <><div className="phone"><div className="glass">{html ? <iframe srcDoc={html} title="Preview of the chosen file" sandbox={box} /> : <iframe src={`/frame/${t!.slug}`} title="Preview" sandbox={box} />}</div></div>
+    <aside ref={frame}>{html || t ? <><div className="phone"><div className="glass">{html ? <iframe srcDoc={html} title="Preview of the chosen file" sandbox={box} /> : <Frame src={`/frame/${t!.slug}?v=${stamp}`} title="Preview" sandbox={box} />}</div></div>
       <p className="soft small">Scroll to the best moment, then take the cover from it.</p><button type="button" className="btn line" onClick={() => frame.current?.querySelector('iframe')?.contentWindow?.postMessage('cover', '*')}>Use this moment as cover</button><p className="small" aria-live="polite">{note}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {(shot || t?.cover_url) && <div className="pic" style={{ width: 130 }}><img src={shot?.url ?? t!.cover_url!} alt="Cover now" /></div>}</> : <p className="soft">The preview appears here when you choose a file.</p>}</aside></div>;

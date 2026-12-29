@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getSettings } from '@/lib/db';
+import { getSettings } from '@/lib/cached';
 export const metadata = { title: 'Terms' };
 export default async function Page() {
   const s = await getSettings(), who = s.business_name || s.brand_name;

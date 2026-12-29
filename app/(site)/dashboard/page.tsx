@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { db } from '@/lib/db';
+import { db, designs } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { inviteUrl } from '@/lib/env';
 import { deleteDraft } from '@/app/actions';
@@ -10,7 +10,7 @@ export const metadata = { title: 'My invitations' };
 const LABEL = { draft: 'Not paid yet', live: 'Live', paused: 'Offline', expired: 'Finished' };
 export default async function Dashboard() {
   const user = await requireUser('/dashboard');
-  const [list, ts] = await Promise.all([db.select('invitations', { user_id: user.id }, { order: 'created_at', desc: true }), db.select('templates')]);
+  const [list, ts] = await Promise.all([db.select('invitations', { user_id: user.id }, { order: 'created_at', desc: true }), designs()]);
   return <main className="wrap page"><div className="head"><h1>My invitations</h1><Link className="btn" href="/#designs">Make a new one</Link></div>
     {list.length ? <div className="cards">{list.map(i => { const t = ts.find(x => x.id === i.template_id); return <article className="card" key={i.id}>
       <div className="pic">{t && <Cover t={t} />}</div>

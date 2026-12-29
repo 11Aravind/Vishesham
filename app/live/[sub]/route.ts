@@ -1,4 +1,5 @@
-import { getSettings, one } from '@/lib/db';
+import { getSettings, getTemplate } from '@/lib/cached';
+import { one } from '@/lib/db';
 import { inviteUrl, PATH_LINKS, siteUrl } from '@/lib/env';
 import { toInvite } from '@/lib/invite';
 import { page, renderInvite, songPage } from '@/lib/render';
@@ -11,9 +12,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ sub: strin
   if (!inv || inv.status === 'draft') return page(quiet('ഇവിടെ ക്ഷണമൊന്നുമില്ല', 'വിലാസം ഒന്നുകൂടി നോക്കൂ.'), 404);
   // Checked on every visit, so a site ends on time even if the daily clean-up is late.
   if (inv.status !== 'live' || !inv.expires_at || new Date(inv.expires_at) < new Date()) return page(quiet('ഈ ആഘോഷം കഴിഞ്ഞു', 'വന്നതിനും ആശംസിച്ചതിനും നന്ദി.'), 410);
-  const t = await one('templates', { id: inv.template_id });
+  const [t, { brand_name }] = await Promise.all([getTemplate(inv.template_id), getSettings()]);
   if (!t) return page(quiet('ഇവിടെ ക്ഷണമൊന്നുമില്ല', ''), 404);
-  const d = inv.details, data = toInvite(d, t, true), { brand_name } = await getSettings();
+  const d = inv.details, data = toInvite(d, t, true);
   const cover = t.cover_url ? (t.cover_url.startsWith('/') ? siteUrl + t.cover_url.replace('.webp', '-share.jpg') : t.cover_url) : undefined;
   const head = { title: `${d.bride} ♥ ${d.groom}`, description: `${data.month} ${data.day}, ${d.venue} · ${brand_name}`, image: cover, url: inviteUrl(sub) };
   const html = await renderInvite(t, { ...data, live: true, link: head.url, ics: PATH_LINKS ? `/api/calendar?site=${sub}` : '/api/calendar', ...(PATH_LINKS && { rsvp: `/api/rsvp?site=${sub}` }) }, head);

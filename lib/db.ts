@@ -2,13 +2,13 @@ import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { hasSupabase, isDemo } from './env';
 import { demo } from './demo';
-import type { Invitation, Payment, Rsvp, Settings, Template } from './types';
+import type { Design, Invitation, Payment, Rsvp, Settings, Template } from './types';
 
 export type Tables = { templates: Template; invitations: Invitation; payments: Payment; rsvps: Rsvp; settings: Settings };
 export type Table = keyof Tables;
 export type Op = { lt?: string; gt?: string; in?: (string | number)[] };
 export type Where<T> = { [K in keyof T]?: T[K] | Op };
-export type Opts<T> = { order?: keyof T & string; desc?: boolean; limit?: number };
+export type Opts<T> = { order?: keyof T & string; desc?: boolean; limit?: number; columns?: string };
 export const isOp = (v: unknown): v is Op => typeof v === 'object' && v !== null && ('lt' in v || 'gt' in v || 'in' in v);
 export class Taken extends Error {}
 
@@ -39,7 +39,7 @@ const live: Db = {
     const rows: any[] = [], page = 1000;
     for (let from = 0; ; from += page) {
       const size = Math.min(page, (o.limit ?? Infinity) - rows.length);
-      let q = filter(service().from(t).select('*'), w);
+      let q = filter(service().from(t).select(o.columns ?? '*'), w);
       if (o.order) q = q.order(o.order, { ascending: !o.desc });
       const data = check(await q.order('id').range(from, from + size - 1));
       rows.push(...data);
@@ -55,3 +55,7 @@ const missing = new Proxy({}, { get: () => () => { throw new Error('Supabase key
 export const db: Db = hasSupabase ? live : isDemo ? demo : missing;
 export const one = async <K extends Table>(t: K, w: Where<Tables[K]>) => (await db.select(t, w, { limit: 1 }))[0] as Tables[K] | undefined;
 export const getSettings = async (): Promise<Settings> => (await one('settings', { id: 1 })) ?? { id: 1, brand_name: 'Vishesham', support_email: '', support_phone: '', business_name: '', business_address: '', grace_days: 14 };
+
+const DESIGN = 'id,slug,name,category,tagline,description,price_paise,mrp_paise,validity_days,ceremony_label,has_henna,has_verse,engine,cover_url,active,sort,created_at';
+/** Every template without its page code. The code can be megabytes, so lists must never load it. */
+export const designs = async (w: Where<Template> = {}): Promise<Design[]> => (await db.select('templates', w, { order: 'sort', columns: DESIGN })).map(({ html: _, ...t }) => t);
