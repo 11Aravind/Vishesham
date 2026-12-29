@@ -1,4 +1,5 @@
--- Run this once in Supabase: SQL Editor > New query > paste > Run.
+-- Run this once in a new Supabase project: SQL Editor > New query > paste > Run.
+-- If your database already has tables from before PhonePe, run phonepe.sql instead.
 -- The app talks to these tables only from the server, with the secret key.
 -- Browsers get no access at all: RLS is on and there are no policies.
 
@@ -50,8 +51,10 @@ create table if not exists public.payments (
   user_email text not null default '',
   subdomain text not null default '',
   template_name text not null default '',
-  razorpay_order_id text not null unique,
-  razorpay_payment_id text unique,
+  order_id text unique,
+  payment_id text unique,
+  checkout_url text,
+  checkout_expires_at timestamptz,
   amount_paise integer not null check (amount_paise > 0),
   status text not null default 'created' check (status in ('created','paid','refunded')),
   created_at timestamptz not null default now(),

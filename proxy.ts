@@ -32,7 +32,7 @@ export async function proxy(req: NextRequest) {
 
   let res = NextResponse.next({ request: req });
   const u = process.env.NEXT_PUBLIC_SUPABASE_URL, k = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (u && k && !path.startsWith('/frame/') && !path.startsWith('/api/razorpay') && !path.startsWith('/api/cron')) {
+  if (u && k && !path.startsWith('/frame/') && !path.startsWith('/api/phonepe') && !path.startsWith('/api/cron')) {
     const s = createServerClient(u, k, { cookies: { getAll: () => req.cookies.getAll(), setAll: list => {
       list.forEach(({ name, value }) => req.cookies.set(name, value));
       res = NextResponse.next({ request: req });

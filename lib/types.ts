@@ -23,7 +23,7 @@ export type Invitation = {
 };
 export type Payment = {
   id: string; invitation_id: string | null; user_id: string | null; user_email: string; subdomain: string; template_name: string;
-  razorpay_order_id: string; razorpay_payment_id: string | null; amount_paise: number; status: 'created' | 'paid' | 'refunded'; created_at: string; paid_at: string | null;
+  order_id: string | null; payment_id: string | null; checkout_url: string | null; checkout_expires_at: string | null; amount_paise: number; status: 'created' | 'paid' | 'refunded'; created_at: string; paid_at: string | null;
 };
 export type Rsvp = { id: string; invitation_id: string; guest_key: string; name: string; guests: number; attending: boolean; created_at: string };
 export type Settings = { id: number; brand_name: string; support_email: string; support_phone: string; business_name: string; business_address: string; grace_days: number };
