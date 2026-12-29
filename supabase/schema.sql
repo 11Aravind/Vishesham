@@ -1,5 +1,4 @@
 -- Run this once in a new Supabase project: SQL Editor > New query > paste > Run.
--- If your database already has tables from before PhonePe, run phonepe.sql instead.
 -- The app talks to these tables only from the server, with the secret key.
 -- Browsers get no access at all: RLS is on and there are no policies.
 

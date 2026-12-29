@@ -28,11 +28,10 @@ Copy `.env.example` to `.env.local` and fill it in. Never share `SUPABASE_SECRET
 
 ### 2. PhonePe
 
-1. If your database was made before PhonePe, open the Supabase SQL Editor, paste all of `supabase/phonepe.sql`, and press Run. A new database does not need it.
-2. In the PhonePe Business dashboard, turn on Test Mode and copy the client ID, client secret and client version from Developer Settings. Keep `PHONEPE_ENV=sandbox`.
-3. When the site is online, create a webhook in Developer Settings > Webhook to `https://YOURDOMAIN/api/phonepe/webhook` with the events `checkout.order.completed` and `pg.refund.completed`. Choose the username and password (SHA) option, and put the same two values in `PHONEPE_WEBHOOK_USERNAME` and `PHONEPE_WEBHOOK_PASSWORD`.
-4. To go live, PhonePe checks your site for contact, terms, refund and privacy pages. They are here already. Fill in your details in Admin > Settings and read the pages before you apply.
-5. After approval, put in the live client ID, secret and version, set `PHONEPE_ENV=production`, and create the webhook again with Test Mode off. In test mode sites open without real money, so never leave it on for customers.
+1. In the PhonePe Business dashboard, turn on Test Mode and copy the client ID, client secret and client version from Developer Settings. Keep `PHONEPE_ENV=sandbox`.
+2. When the site is online, create a webhook in Developer Settings > Webhook to `https://YOURDOMAIN/api/phonepe/webhook` with the events `checkout.order.completed` and `pg.refund.completed`. Choose the username and password (SHA) option, and put the same two values in `PHONEPE_WEBHOOK_USERNAME` and `PHONEPE_WEBHOOK_PASSWORD`.
+3. To go live, PhonePe checks your site for contact, terms, refund and privacy pages. They are here already. Fill in your details in Admin > Settings and read the pages before you apply.
+4. After approval, put in the live client ID, secret and version, set `PHONEPE_ENV=production`, and create the webhook again with Test Mode off. In test mode sites open without real money, so never leave it on for customers.
 
 ## Test it online for free
 
