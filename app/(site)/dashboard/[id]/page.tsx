@@ -16,7 +16,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
   if (!t) notFound();
   const { slug, name, ceremony_label, has_henna, has_verse, price_paise } = t, yes = rsvps.filter(r => r.attending), url = inviteUrl(inv.subdomain);
   const editor = <Maker key={inv.updated_at} t={{ slug, name, ceremony_label, has_henna, has_verse, price_paise }} link={LINK} initial={{ id: inv.id, status: inv.status, details: inv.details, subdomain: inv.subdomain }} />;
-  if (inv.status === 'draft') return <main className="wrap page">{paid ? <Wait /> : <><h1 style={{ marginBottom: 24 }}>Your details</h1>{editor}</>}</main>;
+  if (inv.status === 'draft') return <main className="wrap page">{paid ? <Wait id={inv.id} /> : <><h1 style={{ marginBottom: 24 }}>Your details</h1>{editor}</>}</main>;
   return <main className="wrap page">
     <h1>{paid && inv.status === 'live' ? 'Your invitation is live' : `${inv.details.bride}, ${inv.details.groom}`}</h1>
     {inv.status === 'live' ? <><div className="bar" style={{ background: 'var(--tint)', margin: '22px 0', fontSize: 'clamp(18px,3vw,26px)' }}><span>{LINK[0]}<em>{inv.subdomain}</em>{LINK[1]}</span></div>

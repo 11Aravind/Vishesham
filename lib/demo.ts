@@ -21,9 +21,9 @@ const seed = (): Record<string, Row[]> => ({
 const read = (): Record<string, Row[]> => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return seed(); } };
 const write = (d: Record<string, Row[]>) => fs.writeFileSync(file, JSON.stringify(d));
 const match = (r: Row, w: Row = {}) => Object.entries(w).every(([k, v]) => v === undefined || (isOp(v) ? r[k] != null && (v.lt === undefined || r[k] < v.lt) && (v.gt === undefined || r[k] > v.gt) && (!v.in || v.in.includes(r[k])) : r[k] === v));
-const unique: Record<string, string[]> = { templates: ['slug'], invitations: ['subdomain'], payments: ['razorpay_order_id'] };
+const unique: Record<string, string[]> = { templates: ['slug'], invitations: ['subdomain'], payments: ['order_id'] };
 const blank: Record<string, Row> = {
-  invitations: { status: 'draft', first_event_at: null, published_at: null, expires_at: null }, payments: { status: 'created', razorpay_payment_id: null, paid_at: null },
+  invitations: { status: 'draft', first_event_at: null, published_at: null, expires_at: null }, payments: { status: 'created', payment_id: null, checkout_url: null, checkout_expires_at: null, paid_at: null },
   templates: { mrp_paise: null, engine: null, html: null, cover_url: null },
 };
 const clash = (rows: Row[], t: string, row: Row, self?: Row) => (unique[t] ?? []).some(k => row[k] !== undefined && rows.some(r => r !== self && r[k] === row[k]));

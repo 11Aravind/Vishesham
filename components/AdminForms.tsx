@@ -53,6 +53,6 @@ export function SettingsForm({ s }: { s: Settings }) {
   const { state, busy, onSubmit } = useForm(saveSettings);
   return <form onSubmit={onSubmit} style={{ maxWidth: 640 }}><div style={{ display: 'grid', gap: 24, marginTop: 24 }}><F id="brand_name" label="Brand name" defaultValue={s.brand_name} maxLength={40} required hint="Changes the name everywhere on the site" />
     <div className="two"><F id="support_phone" label="Phone or WhatsApp" type="tel" defaultValue={s.support_phone} /><F id="support_email" label="Support email" type="email" defaultValue={s.support_email} /></div>
-    <F id="business_name" label="Business or owner name" defaultValue={s.business_name} hint="Shown on the contact and terms pages, which Razorpay checks" /><F id="business_address" label="Business address"><textarea id="business_address" name="business_address" defaultValue={s.business_address} /></F>
+    <F id="business_name" label="Business or owner name" defaultValue={s.business_name} hint="Shown on the contact and terms pages, which PhonePe checks" /><F id="business_address" label="Business address"><textarea id="business_address" name="business_address" defaultValue={s.business_address} /></F>
     <F id="grace_days" label="Days before a finished site's data is deleted" type="number" min={0} max={365} defaultValue={s.grace_days} required /></div><End s={state} busy={busy} label="Save settings" /></form>;
 }

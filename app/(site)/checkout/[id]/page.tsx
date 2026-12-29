@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { getSettings, one } from '@/lib/db';
+import { one } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
-import { isDemo, LINK } from '@/lib/env';
+import { fakePay, LINK } from '@/lib/env';
 import { expiry } from '@/lib/orders';
 import { rupees, showDate } from '@/lib/types';
 import { Pay } from '@/components/Pay';
@@ -14,7 +14,7 @@ export default async function Checkout({ params }: { params: Promise<{ id: strin
   const inv = uuid.test(id) ? await one('invitations', { id, user_id: user.id }) : undefined;
   if (!inv) notFound();
   if (inv.status !== 'draft') redirect(`/dashboard/${id}`);
-  const [t, s] = await Promise.all([one('templates', { id: inv.template_id }), getSettings()]);
+  const t = await one('templates', { id: inv.template_id });
   if (!t) notFound();
   return <main className="wrap page"><h1>Check and pay</h1>
     <dl className="bill">
@@ -25,7 +25,7 @@ export default async function Checkout({ params }: { params: Promise<{ id: strin
       <div><dt>Stays up until</dt><dd>{showDate(expiry(inv.event_at, t.validity_days))}</dd></div>
       <div className="sum"><dt>Total</dt><dd>{rupees(t.price_paise)}</dd></div>
     </dl>
-    <Pay id={inv.id} label={rupees(t.price_paise)} brand={s.brand_name} demo={isDemo} />
+    <Pay id={inv.id} label={rupees(t.price_paise)} demo={fakePay} />
     <p className="soft small" style={{ marginTop: 16 }}>By paying you agree to the <Link href="/terms">terms</Link> and <Link href="/refunds">refund policy</Link>. <Link href={`/dashboard/${inv.id}`}>Change details</Link></p>
   </main>;
 }
